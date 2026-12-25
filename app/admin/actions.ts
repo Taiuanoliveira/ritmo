@@ -32,3 +32,23 @@ export async function saveCampaign(f: FormData) {
     : get(f, "op") === "del" ? await q.delete().eq("id", id) : await q.update({ active: get(f, "op") === "on" }).eq("id", id);
   done("/admin/precos", error);
 }
+
+export async function saveCoupon(f: FormData) {
+  const db = await admin();
+  const toggle = get(f, "toggle");
+  const { error } = toggle
+    ? await db.from("coupons").update({ active: get(f, "active") !== "true" }).eq("code", toggle)
+    : await db.from("coupons").insert({ code: get(f, "code").toUpperCase(), kind: get(f, "kind"), value: num(f, "value"), start_date: get(f, "start"), end_date: get(f, "end"), max_uses: num(f, "max") || null, per_user: num(f, "per") || null, periods: f.getAll("periods").map(Number), stack: get(f, "stack") === "on", partner_id: get(f, "partner") || null });
+  done("/admin/cupons", error);
+}
+export async function savePartner(f: FormData) {
+  const db = await admin();
+  const id = get(f, "id"), op = get(f, "op");
+  let error;
+  if (!id) ({ error } = await db.from("partners").insert({ name: get(f, "name"), email: get(f, "email").toLowerCase(), code: get(f, "code").toUpperCase(), percent: num(f, "percent") }));
+  else if (op === "toggle") ({ error } = await db.from("partners").update({ active: get(f, "active") !== "true" }).eq("id", id));
+  else if (op === "approve") ({ error } = await db.from("commissions").update({ status: "aprovada" }).eq("partner_id", id).eq("status", "pendente"));
+  else if (!get(f, "date") || !get(f, "reference")) error = true;
+  else ({ error } = await db.from("commissions").update({ status: "paga", paid_at: get(f, "date"), reference: get(f, "reference") }).eq("partner_id", id).eq("status", "aprovada"));
+  done("/admin/parceiros", error);
+}
