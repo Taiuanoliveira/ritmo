@@ -19,6 +19,7 @@ export async function requireUser() {
   const db = await supabase();
   const { data: { user } } = await db.auth.getUser();
   if (!user) redirect("/login");
-  const { data: profile } = await db.from("profiles").select("name, role").eq("id", user.id).single();
+  const { data: profile } = await db.from("profiles").select("name, role, suspended_reason").eq("id", user.id).single();
+  if (profile?.suspended_reason) redirect("/suspenso");
   return { db, user, profile };
 }

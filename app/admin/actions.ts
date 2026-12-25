@@ -52,3 +52,19 @@ export async function savePartner(f: FormData) {
   else ({ error } = await db.from("commissions").update({ status: "paga", paid_at: get(f, "date"), reference: get(f, "reference") }).eq("partner_id", id).eq("status", "aprovada"));
   done("/admin/parceiros", error);
 }
+
+export async function suspendUser(f: FormData) {
+  const db = await admin();
+  const id = get(f, "id"), reason = get(f, "reason");
+  if (get(f, "op") === "suspend" && !reason) redirect(`/admin/usuarios/${encodeURIComponent(id)}?erro=1`);
+  const { error } = await db.rpc("suspend", { target_user: id, reason: get(f, "op") === "suspend" ? reason : "" });
+  done(`/admin/usuarios/${encodeURIComponent(id)}`, error);
+}
+export async function saveExpense(f: FormData) {
+  const db = await admin();
+  const id = get(f, "id");
+  const { error } = id
+    ? await db.from("expenses").update({ voided: true }).eq("id", id)
+    : await db.from("expenses").insert({ day: get(f, "day"), category: get(f, "category"), description: get(f, "description"), amount_cents: Math.round(num(f, "amount") * 100) });
+  done("/admin/financeiro", error);
+}

@@ -22,4 +22,8 @@ export async function syncPayment(id: string) {
   if (!/^[0-9a-f-]{36}$/i.test(p.external_reference ?? "")) return;
   const { error } = await service().rpc("apply_payment", { pid: p.external_reference, mp: String(p.id), new_status: p.status, paid: Math.round(p.transaction_amount * 100) });
   if (error) throw error;
+  // taxa cobrada de quem vende
+  const fees: { amount: number; fee_payer?: string }[] = p.fee_details ?? [];
+  const fee = Math.round(fees.filter((f) => f.fee_payer !== "payer").reduce((t, f) => t + f.amount, 0) * 100);
+  if (p.status === "approved") await service().from("payments").update({ fee_cents: fee }).eq("id", p.external_reference).eq("mp_id", String(p.id));
 }

@@ -18,7 +18,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ q
           <li key={`${u.id}${u.plan}`} className="py-3">
             <form action={setPlan} className="flex flex-wrap items-center gap-2">
               <input type="hidden" name="id" value={u.id} />
-              <span className="flex-1">{u.name || "Sem nome"}<small className="block text-slate">desde {new Date(u.created_at).toLocaleDateString("pt-BR")}</small></span>
+              <span className="flex-1"><a href={`/admin/usuarios/${u.id}`} className="text-blue underline">{u.name || "Sem nome"}</a><small className="block text-slate">desde {new Date(u.created_at).toLocaleDateString("pt-BR")}</small></span>
               <select name="plan" aria-label="Plano" defaultValue={u.plan} className="input !w-auto"><option value="free">Free</option><option value="plus">Plus</option></select>
               <button className="btn btn-ghost">Salvar</button>
             </form>
