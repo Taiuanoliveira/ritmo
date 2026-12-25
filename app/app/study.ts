@@ -83,3 +83,12 @@ export async function changeActivity(f: FormData) {
   if (!error && !del && day !== cur!.day) error = (await one().update({ day }).eq("id", id)).error;
   done(path, error);
 }
+
+export async function saveTopic(f: FormData) {
+  const { db } = await requireUser();
+  const del = get(f, "del");
+  const { error } = del
+    ? await db.from("topics").delete().eq("id", del)
+    : await db.from("topics").insert({ subject_id: get(f, "subject"), parent_id: get(f, "parent") || null, name: get(f, "name") });
+  done("/app/disciplinas", error, "Não foi possível salvar o assunto.");
+}
