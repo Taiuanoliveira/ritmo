@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { auth, type State } from "@/app/actions";
 import { Logo } from "./Logo";
 
@@ -12,9 +12,10 @@ const copy = {
 };
 export function AuthForm({ mode }: { mode: keyof typeof copy }) {
   const [state, action, pending] = useActionState<State, FormData>(auth.bind(null, mode), {});
+  const [show, setShow] = useState(false);
   const [title, button] = copy[mode];
   const input = (name: string, label: string, type: string) => (
-    <label className="block text-sm font-medium">{label}<input name={name} type={type} required className="input mt-1" /></label>
+    <label className="block text-sm font-medium">{label}<input name={name} type={type === "password" && show ? "text" : type} required className="input mt-1" /></label>
   );
   return (
     <main className="min-h-screen bg-mist grid place-items-center p-5">
@@ -25,6 +26,7 @@ export function AuthForm({ mode }: { mode: keyof typeof copy }) {
           {mode === "cadastro" && input("name", "Nome", "text")}
           {mode !== "redefinir" && input("email", "E-mail", "email")}
           {mode !== "recuperar" && input("password", "Senha", "password")}
+          {mode !== "recuperar" && <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={show} onChange={(e) => setShow(e.target.checked)} />Mostrar senha</label>}
           {state.error && <p role="alert" className="text-sm text-red-700">{state.error}</p>}
           {state.ok && <p role="status" className="text-sm text-green-dark">{state.ok}</p>}
           <button className="btn w-full" disabled={pending}>{pending ? "Aguarde…" : button}</button>
