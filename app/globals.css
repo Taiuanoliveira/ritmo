@@ -1,0 +1,16 @@
+@import "tailwindcss";
+@theme {
+  --color-ink:#101820; --color-green:#16A36A; --color-green-dark:#0F7A4F; --color-blue:#2457D6;
+  --color-mist:#F3F6F8; --color-slate:#64748B; --color-line:#E2E8EE;
+  --font-sans:"Inter Variable",system-ui,sans-serif;
+}
+body{background:#fff;color:var(--color-ink)}
+h1,h2,h3{letter-spacing:-.025em;font-weight:650}
+:focus-visible{outline:2px solid var(--color-blue);outline-offset:2px}
+@layer components{
+  .btn{@apply inline-flex items-center justify-center gap-2 h-11 px-5 rounded-lg bg-green-dark text-white font-semibold text-sm hover:bg-ink transition-colors cursor-pointer disabled:opacity-60}
+  .btn-ghost{@apply bg-transparent text-ink border border-line hover:bg-mist hover:text-ink}
+  .input{@apply w-full h-11 px-3 rounded-lg border border-line bg-white focus:border-green}
+  .panel{@apply bg-white border border-line rounded-xl p-6}
+  .wrap{@apply max-w-5xl mx-auto px-5}
+}

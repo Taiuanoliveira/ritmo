@@ -1,0 +1,38 @@
+"use client";
+import Link from "next/link";
+import { useActionState } from "react";
+import { auth, type State } from "@/app/actions";
+import { Logo } from "./Logo";
+
+const copy = {
+  login: ["Entrar na sua conta", "Entrar"],
+  cadastro: ["Criar conta", "Criar conta"],
+  recuperar: ["Recuperar senha", "Enviar link"],
+  redefinir: ["Definir nova senha", "Salvar senha"],
+};
+export function AuthForm({ mode }: { mode: keyof typeof copy }) {
+  const [state, action, pending] = useActionState<State, FormData>(auth.bind(null, mode), {});
+  const [title, button] = copy[mode];
+  const input = (name: string, label: string, type: string) => (
+    <label className="block text-sm font-medium">{label}<input name={name} type={type} required className="input mt-1" /></label>
+  );
+  return (
+    <main className="min-h-screen bg-mist grid place-items-center p-5">
+      <div className="w-full max-w-sm">
+        <div className="mb-6 flex justify-center"><Logo /></div>
+        <form action={action} className="panel space-y-4">
+          <h1 className="text-xl">{title}</h1>
+          {mode === "cadastro" && input("name", "Nome", "text")}
+          {mode !== "redefinir" && input("email", "E-mail", "email")}
+          {mode !== "recuperar" && input("password", "Senha", "password")}
+          {state.error && <p role="alert" className="text-sm text-red-700">{state.error}</p>}
+          {state.ok && <p role="status" className="text-sm text-green-dark">{state.ok}</p>}
+          <button className="btn w-full" disabled={pending}>{pending ? "Aguarde…" : button}</button>
+          <p className="flex justify-between text-sm text-blue">
+            {mode === "login" ? <><Link href="/cadastro">Criar conta</Link><Link href="/recuperar">Esqueci a senha</Link></> : <Link href="/login">Voltar ao login</Link>}
+          </p>
+        </form>
+      </div>
+    </main>
+  );
+}
