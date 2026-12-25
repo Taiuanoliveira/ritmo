@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Timer } from "@/components/Timer";
 import { requireUser } from "@/lib/supabase";
 import { add, br, monday, today, valid } from "@/lib/date";
-import { addActivity, editActivity } from "../study";
+import { addActivity, changeActivity, editActivity } from "../study";
 export const dynamic = "force-dynamic";
 
 export default async function Page({ searchParams }: { searchParams: Promise<{ s?: string; erro?: string }> }) {
@@ -11,7 +11,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
   const start = monday(q.s && valid(q.s) ? q.s : today());
   const [subjects, list, schedules] = await Promise.all([
     db.from("subjects").select("id, name").order("name"),
-    db.from("activities").select("id, topic, day, start_time, planned_min, done_min, status, subjects(name, color)").gte("day", start).lte("day", add(start, 6)).order("start_time"),
+    db.from("activities").select("id, topic, day, start_time, planned_min, done_min, status, subject_id, series_id, subjects(name, color)").gte("day", start).lte("day", add(start, 6)).order("start_time"),
     db.from("schedules").select("id, name").eq("archived", false).order("name"),
   ]);
   return (
@@ -49,7 +49,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
             {items.map((a) => {
               const s = a.subjects as unknown as { name: string; color: string };
               return (
-                <form key={`${a.id}${a.status}${a.done_min}`} action={editActivity} className="panel !p-4 mt-2 border-l-4" style={{ borderLeftColor: s.color }}>
+                <div key={`${a.id}${a.status}${a.done_min}${a.day}${a.topic}${a.planned_min}`}>
+                <form action={editActivity} className="panel !p-4 mt-2 border-l-4" style={{ borderLeftColor: s.color }}>
                   <input type="hidden" name="id" value={a.id} /><input type="hidden" name="week" value={start} />
                   <p className="font-semibold">{s.name}{a.topic && `: ${a.topic}`}</p>
                   <p className="text-sm text-slate">{a.start_time?.slice(0, 5)} Planejado: {a.planned_min} min</p>
@@ -60,9 +61,23 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
                     </select>
                     <button className="btn">Salvar</button>
                     <Timer id={a.id} />
-                    <button name="op" value="del" className="btn btn-ghost">Excluir</button>
                   </div>
                 </form>
+                <details className="text-sm mt-1">
+                  <summary className="cursor-pointer text-blue">Editar atividade</summary>
+                  <form action={changeActivity} className="panel !p-4 mt-1 grid sm:grid-cols-2 gap-3">
+                    <input type="hidden" name="id" value={a.id} /><input type="hidden" name="week" value={start} />
+                    <label>Disciplina<select name="subject" defaultValue={a.subject_id} className="input">{subjects.data?.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select></label>
+                    <label>Assunto<input name="topic" maxLength={120} defaultValue={a.topic} className="input" /></label>
+                    <label>Data (muda só esta)<input type="date" name="day" defaultValue={a.day} required className="input" /></label>
+                    <label>Horário<input type="time" name="time" defaultValue={a.start_time?.slice(0, 5)} className="input" /></label>
+                    <label>Duração (min)<input type="number" name="planned" min={1} max={1440} defaultValue={a.planned_min} required className="input" /></label>
+                    {a.series_id && <label>Aplicar alteração ou exclusão a<select name="scope" className="input"><option value="one">Só esta</option><option value="future">Esta e as próximas</option></select></label>}
+                    <button className="btn">Salvar edição</button>
+                    <button name="op" value="del" className="btn btn-ghost">Excluir</button>
+                  </form>
+                </details>
+                </div>
               );
             })}
           </section>

@@ -11,7 +11,7 @@ function Form({ s }: { s?: S }) {
       <label>Início<input type="date" name="start" defaultValue={s?.start_date} required className="input" /></label>
       <label>Fim<input type="date" name="end" defaultValue={s?.end_date} required className="input" /></label>
       <button className="btn">{s ? "Salvar" : "Criar cronograma"}</button>
-      {s && <><button name="op" value="arquivar" className="btn btn-ghost">{s.archived ? "Reativar" : "Arquivar"}</button><button name="op" value="del" className="btn btn-ghost">Excluir</button></>}
+      {s && <><button name="op" value="duplicar" className="btn btn-ghost">Duplicar</button><button name="op" value="arquivar" className="btn btn-ghost">{s.archived ? "Reativar" : "Arquivar"}</button><button name="op" value="del" className="btn btn-ghost">Excluir</button></>}
     </form>
   );
 }
