@@ -47,3 +47,10 @@ export async function saveName(_: State, f: FormData): Promise<State> {
   revalidatePath("/app", "layout");
   return { ok: "Nome salvo." };
 }
+
+export async function google() {
+  if (!configured()) redirect("/login");
+  const origin = (await headers()).get("origin") ?? "http://localhost:3000";
+  const { data } = await (await supabase()).auth.signInWithOAuth({ provider: "google", options: { redirectTo: `${origin}/auth/callback` } });
+  redirect(data.url ?? "/login");
+}

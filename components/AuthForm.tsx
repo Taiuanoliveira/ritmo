@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useActionState, useState } from "react";
-import { auth, type State } from "@/app/actions";
+import { auth, google, type State } from "@/app/actions";
 import { Logo } from "./Logo";
 
 const copy = {
@@ -35,6 +35,12 @@ export function AuthForm({ mode }: { mode: keyof typeof copy }) {
             {mode === "login" ? <><Link href="/cadastro">Criar conta</Link><Link href="/recuperar">Esqueci a senha</Link></> : <Link href="/login">Voltar ao login</Link>}
           </p>
         </form>
+        {(mode === "login" || mode === "cadastro") && (
+          <form action={google} className="mt-3">
+            <button className="btn btn-ghost w-full !bg-white">Continuar com o Google</button>
+            <p className="mt-2 text-xs text-center text-slate">Ao continuar, você aceita os <Link href="/termos" className="underline">Termos</Link> e a <Link href="/privacidade" className="underline">Privacidade</Link>.</p>
+          </form>
+        )}
       </div>
     </main>
   );
