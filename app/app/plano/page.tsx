@@ -32,15 +32,15 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ e
         {!plus && s.data && <p className="text-slate">Inclui {s.data.free_schedules} cronograma(s) ativo(s) e evolução dos últimos {s.data.free_history_days} dias.</p>}
       </div>
       <div className="panel mt-4">
-        <h2 className="text-lg">{plus ? "Renovar o Plus" : "Assinar o Plus"}</h2>
-        <p className="text-sm text-slate">Pagamento único por período, no Pix ou cartão. Sem renovação automática.</p>
+        <h2 className="text-lg">{plus ? "Renovar o Plus" : "Comprar o Plus"}</h2>
+        <p className="text-sm text-slate"><b>Pagamento avulso:</b> você paga uma vez pelo período, no Pix ou cartão. Não há cobrança automática nem assinatura recorrente.</p>
         <form className="mt-3 flex gap-2"><input name="cupom" defaultValue={q.cupom} aria-label="Cupom" placeholder="Cupom de desconto" className="input" /><button className="btn btn-ghost">Aplicar</button></form>
         {offer?.error && <p role="alert" className="mt-1 text-sm text-red-700">{offer.error}</p>}
         {offer?.list.map((p) => (
           <form key={p.months} action={checkout} className="mt-3 flex items-center justify-between gap-3 border-t border-line pt-3">
             <input type="hidden" name="months" value={p.months} /><input type="hidden" name="coupon" value={offer.coupon?.code ?? ""} />
             <span>{p.label}: <b>{money(p.final)}</b>{p.saving > 0 && <small className="block text-slate">de {money(p.full)}{p.campaign && `, ${p.campaign}`}</small>}</span>
-            <button className="btn" disabled={!paymentsReady()}>Pagar</button>
+            <button className="btn" disabled={!paymentsReady()}>Pagar uma vez</button>
           </form>
         ))}
         {!paymentsReady() && <p className="mt-3 text-sm text-slate">Pagamentos ainda não configurados.</p>}

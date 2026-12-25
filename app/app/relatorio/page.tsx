@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ExportImage } from "@/components/ExportImage";
 import { PrintButton } from "@/components/PrintButton";
 import { add, br, hours, today } from "@/lib/date";
 import { isPlus } from "@/lib/plan";
@@ -26,7 +27,7 @@ export default async function Page() {
         <tbody>{[...total].map(([n, [p, d]]) => <tr key={n} className="border-t border-line"><td className="p-2">{n}</td><td>{hours(p)}</td><td>{hours(d)}</td></tr>)}</tbody>
       </table>
       {!total.size && <p className="mt-3">Sem atividades no período.</p>}
-      <div className="mt-4 flex gap-3"><PrintButton /><a href="/app/exportar" className="btn btn-ghost print:hidden">Exportar dados (CSV)</a></div>
+      <div className="mt-4 flex gap-3"><PrintButton /><ExportImage title={`RITMO: ${br(from)} a ${br(today())}`} lines={[...total].map(([n, [p, d]]) => `${n}: planejado ${hours(p)}, realizado ${hours(d)}`)} /><a href="/app/exportar" className="btn btn-ghost print:hidden">Exportar dados (CSV)</a></div>
     </>
   );
 }

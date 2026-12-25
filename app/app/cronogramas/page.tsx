@@ -23,7 +23,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ e
     <>
       <h1 className="text-2xl">Cronogramas</h1>
       <p className="text-slate text-sm">Crie o cronograma e escolha-o ao adicionar atividades na agenda. Excluir um cronograma mantém as atividades.</p>
-      {(erro || error) && <p role="alert" className="mt-2 text-sm text-red-700">{erro ?? "Não foi possível carregar."}</p>}
+      {(erro || error) && <p role="alert" className="mt-2 text-sm text-red-700">{erro ?? "Não foi possível carregar."}{erro?.includes("Free") && <a href="/app/plano" className="ml-1 underline">Conhecer o Plus</a>}</p>}
       <Form />
       {data?.map((s) => <Form key={s.id} s={s} />)}
     </>

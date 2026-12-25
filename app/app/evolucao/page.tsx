@@ -33,7 +33,7 @@ export default async function Page() {
   return (
     <>
       <h1 className="text-2xl">Minha evolução</h1>
-      <p className="text-sm text-slate">{free ? `Plano Free: últimos ${days} dias. ` : "Últimas 8 semanas. "}Os números mostram tempo e tarefas registrados, não domínio do conteúdo.</p>
+      <p className="text-sm text-slate">{free ? `Plano Free: últimos ${days} dias. ` : "Últimas 8 semanas. "}Os números mostram tempo e tarefas registrados, não domínio do conteúdo.{free && <a href="/app/plano" className="ml-1 text-blue underline">Ver histórico completo com o Plus</a>}</p>
       {error ? <p role="alert" className="mt-4 text-red-700">Não foi possível carregar.</p> : !rows.length ? <p className="panel mt-6">Adicione atividades na agenda para ver sua evolução.</p> : (
         <>
           <dl className="mt-6 grid grid-cols-2 lg:grid-cols-3 gap-3">{stats.filter(([t]) => !free || !String(t).includes("4 semanas")).map(([t, v]) => <div key={t} className="panel !p-4"><dt className="text-sm text-slate">{t}</dt><dd className="text-xl font-bold">{v}</dd></div>)}</dl>
