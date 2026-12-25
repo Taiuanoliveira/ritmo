@@ -30,6 +30,7 @@ export function AuthForm({ mode }: { mode: keyof typeof copy }) {
           {state.error && <p role="alert" className="text-sm text-red-700">{state.error}</p>}
           {state.ok && <p role="status" className="text-sm text-green-dark">{state.ok}</p>}
           <button className="btn w-full" disabled={pending}>{pending ? "Aguarde…" : button}</button>
+          {mode === "cadastro" && <p className="text-xs text-slate">Ao criar a conta, você aceita os <Link href="/termos" className="underline">Termos</Link> e a <Link href="/privacidade" className="underline">Política de privacidade</Link>.</p>}
           <p className="flex justify-between text-sm text-blue">
             {mode === "login" ? <><Link href="/cadastro">Criar conta</Link><Link href="/recuperar">Esqueci a senha</Link></> : <Link href="/login">Voltar ao login</Link>}
           </p>

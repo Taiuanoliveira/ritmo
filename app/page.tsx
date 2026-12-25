@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Footer } from "@/components/Legal";
 import { Prices } from "@/components/Prices";
 import { Logo } from "@/components/Logo";
 const week = [["Seg", 3, 3], ["Ter", 2, 1.5], ["Qua", 3, 3.5], ["Qui", 2, 2], ["Sex", 3, 1], ["Sáb", 4, 3], ["Dom", 1, 0]] as const;
@@ -56,6 +57,7 @@ export default function Home() {
           </div>
         </section>
       </main>
+      <Footer />
     </>
   );
 }
