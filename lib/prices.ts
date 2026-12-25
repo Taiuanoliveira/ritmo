@@ -11,6 +11,6 @@ export function prices(s: Settings, campaigns: Campaign[]) {
     const base = Math.round(full * (1 - Number(off) / 100));
     const best = campaigns.filter((c) => c.active && c.start_date <= now && c.end_date >= now && c.periods.includes(months)).sort((a, b) => b.percent - a.percent)[0];
     const final = best ? Math.round(base * (1 - Number(best.percent) / 100)) : base;
-    return { label, full, final, saving: full - final, campaign: best?.name };
+    return { months, label, full, final, saving: full - final, campaign: best?.name };
   });
 }

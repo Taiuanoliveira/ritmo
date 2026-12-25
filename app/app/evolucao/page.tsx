@@ -1,4 +1,5 @@
 import { Chart } from "@/components/Charts";
+import { isPlus } from "@/lib/plan";
 import { requireUser } from "@/lib/supabase";
 import { add, br, hours, monday, today } from "@/lib/date";
 export const dynamic = "force-dynamic";
@@ -7,8 +8,8 @@ export default async function Page() {
   const { db } = await requireUser();
   const first = add(monday(today()), -49);
   const [{ data: { user } }, s] = await Promise.all([db.auth.getUser(), db.from("settings").select("free_history_days").single()]);
-  const me = await db.from("profiles").select("plan").eq("id", user!.id).single();
-  const free = me.data?.plan !== "plus";
+  const me = await db.from("profiles").select("plan, plus_until").eq("id", user!.id).single();
+  const free = !isPlus(me.data);
   const days = s.data?.free_history_days ?? 30;
   const from = free && add(today(), -days) > first ? add(today(), -days) : first;
   const { data, error } = await db.from("activities").select("day, planned_min, done_min, status, subjects(name)").gte("day", from).lte("day", add(monday(today()), 6)).limit(1000);
