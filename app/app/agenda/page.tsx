@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Timer } from "@/components/Timer";
 import { requireUser } from "@/lib/supabase";
 import { add, br, monday, today, valid } from "@/lib/date";
 import { addActivity, editActivity } from "../study";
@@ -8,9 +9,10 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
   const { db } = await requireUser();
   const q = await searchParams;
   const start = monday(q.s && valid(q.s) ? q.s : today());
-  const [subjects, list] = await Promise.all([
+  const [subjects, list, schedules] = await Promise.all([
     db.from("subjects").select("id, name").order("name"),
     db.from("activities").select("id, topic, day, start_time, planned_min, done_min, status, subjects(name, color)").gte("day", start).lte("day", add(start, 6)).order("start_time"),
+    db.from("schedules").select("id, name").eq("archived", false).order("name"),
   ]);
   return (
     <>
@@ -23,6 +25,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
           <summary className="cursor-pointer font-semibold">Adicionar atividade</summary>
           <form action={addActivity} className="mt-4 grid sm:grid-cols-2 gap-3 text-sm">
             <label>Disciplina<select name="subject" className="input">{subjects.data.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</select></label>
+            <label>Cronograma<select name="schedule" className="input"><option value="">Nenhum</option>{schedules.data?.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</select></label>
             <label>Assunto<input name="topic" maxLength={120} className="input" /></label>
             <label>Data<input type="date" name="day" defaultValue={today()} required className="input" /></label>
             <label>Horário (opcional)<input type="time" name="time" className="input" /></label>
@@ -56,6 +59,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
                       <option value="pendente">Não iniciada</option><option value="andamento">Em andamento</option><option value="concluida">Concluída</option><option value="nao_realizada">Não realizada</option>
                     </select>
                     <button className="btn">Salvar</button>
+                    <Timer id={a.id} />
                     <button name="op" value="del" className="btn btn-ghost">Excluir</button>
                   </div>
                 </form>
