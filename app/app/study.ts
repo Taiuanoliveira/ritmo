@@ -51,7 +51,7 @@ export async function saveSchedule(f: FormData) {
     const { data: old } = await q.select("name, start_date, end_date").eq("id", id).single();
     if (!old) done("/app/cronogramas", true, "Cronograma não encontrado.");
     const { data: copy, error: e1 } = await db.from("schedules").insert({ ...old!, name: `${old!.name.slice(0, 72)} (cópia)` }).select("id").single();
-    if (!copy) done("/app/cronogramas", e1);
+    if (!copy) done("/app/cronogramas", e1, e1?.message.includes("LIMITE_FREE") ? "O plano Free atingiu o limite de cronogramas ativos." : "Não foi possível duplicar.");
     const { data: acts, error: e2 } = await db.from("activities").select("subject_id, topic, day, start_time, planned_min, series_id").eq("schedule_id", id);
     const map = new Map<string, string>();
     for (const a of acts ?? []) if (a.series_id && !map.has(a.series_id)) map.set(a.series_id, crypto.randomUUID());
@@ -61,7 +61,7 @@ export async function saveSchedule(f: FormData) {
   const { error } = !id ? await q.insert(row)
     : op === "del" ? await q.delete().eq("id", id)
     : await q.update(op === "arquivar" ? { archived: get(f, "archived") !== "true" } : row).eq("id", id);
-  done("/app/cronogramas", error, "Confira o nome e as datas: o fim não pode ser antes do início.");
+  done("/app/cronogramas", error, error?.message.includes("LIMITE_FREE") ? "Você atingiu o limite de cronogramas ativos do plano Free. Arquive um para continuar." : "Confira o nome e as datas: o fim não pode ser antes do início.");
 }
 export async function saveGoals(f: FormData) {
   const { db, user } = await requireUser();

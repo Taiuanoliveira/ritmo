@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Prices } from "@/components/Prices";
 import { Logo } from "@/components/Logo";
 const week = [["Seg", 3, 3], ["Ter", 2, 1.5], ["Qua", 3, 3.5], ["Qui", 2, 2], ["Sex", 3, 1], ["Sáb", 4, 3], ["Dom", 1, 0]] as const;
 const steps = [
@@ -6,6 +7,7 @@ const steps = [
   ["Registre o que estudou", "Anote o tempo que de fato dedicou a cada atividade."],
   ["Compare e ajuste", "Veja a diferença entre o planejado e o realizado."],
 ];
+export const dynamic = "force-dynamic";
 export default function Home() {
   return (
     <>
@@ -50,7 +52,7 @@ export default function Home() {
           <h2 className="text-3xl">Planos</h2>
           <div className="mt-6 grid md:grid-cols-2 gap-4">
             <div className="panel"><h3>Free</h3><p className="text-3xl font-bold mt-2">R$ 0</p><p className="mt-3 text-slate">Um cronograma ativo, agenda semanal, registro de tempo e estatísticas básicas.</p></div>
-            <div className="panel border-green"><h3>Plus (em breve)</h3><p className="text-3xl font-bold mt-2">R$ 10<span className="text-sm text-slate"> por mês</span></p><p className="mt-3 text-slate">Cronogramas ilimitados, histórico completo e estatísticas avançadas.</p></div>
+            <div className="panel border-green"><h3>Plus (assinatura em breve)</h3><Prices /></div>
           </div>
         </section>
       </main>

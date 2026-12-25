@@ -6,7 +6,12 @@ export const dynamic = "force-dynamic";
 export default async function Page() {
   const { db } = await requireUser();
   const first = add(monday(today()), -49);
-  const { data, error } = await db.from("activities").select("day, planned_min, done_min, status, subjects(name)").gte("day", first).lte("day", add(monday(today()), 6)).limit(1000);
+  const [{ data: { user } }, s] = await Promise.all([db.auth.getUser(), db.from("settings").select("free_history_days").single()]);
+  const me = await db.from("profiles").select("plan").eq("id", user!.id).single();
+  const free = me.data?.plan !== "plus";
+  const days = s.data?.free_history_days ?? 30;
+  const from = free && add(today(), -days) > first ? add(today(), -days) : first;
+  const { data, error } = await db.from("activities").select("day, planned_min, done_min, status, subjects(name)").gte("day", from).lte("day", add(monday(today()), 6)).limit(1000);
   const rows = data ?? [];
   const sum = (l: typeof rows, k: "planned_min" | "done_min") => l.reduce((t, a) => t + a[k], 0);
   const h = (m: number) => Math.round(m / 6) / 10;
@@ -27,11 +32,11 @@ export default async function Page() {
   return (
     <>
       <h1 className="text-2xl">Minha evolução</h1>
-      <p className="text-sm text-slate">Últimas 8 semanas. Os números mostram tempo e tarefas registrados, não domínio do conteúdo.</p>
+      <p className="text-sm text-slate">{free ? `Plano Free: últimos ${days} dias. ` : "Últimas 8 semanas. "}Os números mostram tempo e tarefas registrados, não domínio do conteúdo.</p>
       {error ? <p role="alert" className="mt-4 text-red-700">Não foi possível carregar.</p> : !rows.length ? <p className="panel mt-6">Adicione atividades na agenda para ver sua evolução.</p> : (
         <>
-          <dl className="mt-6 grid grid-cols-2 lg:grid-cols-3 gap-3">{stats.map(([t, v]) => <div key={t} className="panel !p-4"><dt className="text-sm text-slate">{t}</dt><dd className="text-xl font-bold">{v}</dd></div>)}</dl>
-          <section className="panel mt-4"><h2 className="mb-3">Horas por semana</h2><Chart data={weeks} plan /></section>
+          <dl className="mt-6 grid grid-cols-2 lg:grid-cols-3 gap-3">{stats.filter(([t]) => !free || !String(t).includes("4 semanas")).map(([t, v]) => <div key={t} className="panel !p-4"><dt className="text-sm text-slate">{t}</dt><dd className="text-xl font-bold">{v}</dd></div>)}</dl>
+          <section className="panel mt-4"><h2 className="mb-3">Horas por semana</h2><Chart data={free ? weeks.filter((_, i) => add(first, i * 7 + 6) >= from) : weeks} plan /></section>
           {subjects.length > 0 && <section className="panel mt-4"><h2 className="mb-3">Horas por disciplina</h2><Chart data={subjects} /></section>}
         </>
       )}

@@ -1,18 +1,30 @@
-export const dynamic = "force-dynamic";
-import { notFound } from "next/navigation";
-import { Shell } from "@/components/Shell";
 import { requireUser } from "@/lib/supabase";
-export default async function Page() {
+import { setPlan } from "./actions";
+export const dynamic = "force-dynamic";
+
+export default async function Page({ searchParams }: { searchParams: Promise<{ q?: string; erro?: string; ok?: string }> }) {
   const { db, profile } = await requireUser();
-  if (profile?.role !== "admin") notFound();
-  const { data, count, error } = await db.from("profiles").select("id, name, created_at", { count: "exact" }).order("created_at", { ascending: false }).limit(50);
+  if (profile?.role !== "admin") return null;
+  const { q = "", erro, ok } = await searchParams;
+  const { data, count, error } = await db.from("profiles").select("id, name, plan, created_at", { count: "exact" }).ilike("name", `%${q}%`).order("created_at", { ascending: false }).limit(50);
   return (
-    <Shell items={[{ label: "Usuários", href: "/admin" }, { label: "Voltar ao app", href: "/app" }]}>
+    <>
       <h1 className="text-2xl">Usuários</h1>
-      <p className="text-slate">{error ? "Não foi possível carregar." : `${count} cadastrados (até 50 mais recentes)`}</p>
-      <ul className="panel mt-6 divide-y divide-line">
-        {data?.map((u) => <li key={u.id} className="flex justify-between gap-4 py-3"><span>{u.name || "Sem nome"}</span><span className="text-slate text-sm">{new Date(u.created_at).toLocaleDateString("pt-BR")}</span></li>)}
+      <p className="text-slate">{error ? "Não foi possível carregar." : `${count} encontrados (até 50 na tela)`}</p>
+      {(erro || ok) && <p role="status" className="text-sm">{erro ? "Não foi possível salvar." : "Salvo."}</p>}
+      <form className="mt-4 flex gap-2"><input name="q" defaultValue={q} placeholder="Buscar por nome" className="input" /><button className="btn">Buscar</button></form>
+      <ul className="panel mt-4 divide-y divide-line">
+        {data?.map((u) => (
+          <li key={`${u.id}${u.plan}`} className="py-3">
+            <form action={setPlan} className="flex flex-wrap items-center gap-2">
+              <input type="hidden" name="id" value={u.id} />
+              <span className="flex-1">{u.name || "Sem nome"}<small className="block text-slate">desde {new Date(u.created_at).toLocaleDateString("pt-BR")}</small></span>
+              <select name="plan" aria-label="Plano" defaultValue={u.plan} className="input !w-auto"><option value="free">Free</option><option value="plus">Plus</option></select>
+              <button className="btn btn-ghost">Salvar</button>
+            </form>
+          </li>
+        ))}
       </ul>
-    </Shell>
+    </>
   );
 }
