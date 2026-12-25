@@ -5,16 +5,27 @@ import { requireUser } from "@/lib/supabase";
 import { mp, paymentsReady, service } from "@/lib/mercadopago";
 import { quote } from "@/lib/coupon";
 
+export async function preview(code: string) {
+  const { db, user } = await requireUser();
+  const [s, c] = await Promise.all([db.from("settings").select("*").single(), db.from("campaigns").select("*")]);
+  if (!s.data || !paymentsReady()) return { list: [], error: "Pagamento indisponível no momento." };
+  const q = await quote(s.data, c.data ?? [], user.id, String(code).slice(0, 20));
+  return { list: q.list, error: q.error };
+}
+
 export async function checkout(f: FormData) {
   const { db, user } = await requireUser();
-  if (!paymentsReady()) redirect("/app/plano?erro=1");
+  // o cupom digitado é mantido se algo falhar
+  const typed = String(f.get("coupon") ?? "").trim().slice(0, 20);
+  const fail = `/app/plano?erro=1${typed ? `&cupom=${encodeURIComponent(typed)}` : ""}`;
+  if (!paymentsReady()) redirect(fail);
   const months = Number(f.get("months"));
   const [s, c] = await Promise.all([db.from("settings").select("*").single(), db.from("campaigns").select("*")]);
   // o preço é calculado no servidor
   const q = s.data ? await quote(s.data, c.data ?? [], user.id, String(f.get("coupon") ?? "")) : null;
-  if (q && q.error) redirect("/app/plano?erro=1");
+  if (q && q.error) redirect(fail);
   const price = q ? q.list.find((p) => p.months === months) : undefined;
-  if (!price || price.final <= 0) redirect("/app/plano?erro=1");
+  if (!price || price.final <= 0) redirect(fail);
   let url = "";
   try {
     // parceiro: atribuição já existente vale; senão link, senão cupom. Sem autoindicação
@@ -44,5 +55,5 @@ export async function checkout(f: FormData) {
   } catch (e) {
     console.error(e);
   }
-  redirect(url || "/app/plano?erro=1");
+  redirect(url || fail);
 }
