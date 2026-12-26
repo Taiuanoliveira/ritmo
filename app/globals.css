@@ -1,16 +1,36 @@
 @import "tailwindcss";
 @theme {
-  --color-ink:#101820; --color-green:#16A36A; --color-green-dark:#0F7A4F; --color-blue:#2457D6;
-  --color-mist:#F3F6F8; --color-slate:#64748B; --color-line:#E2E8EE;
+  --color-ink:#101820; --color-nav:#101820; --color-green:#16A36A; --color-green-dark:#0F7A4F; --color-blue:#2457D6;
+  --color-mist:#F3F6F8; --color-surface:#FFFFFF; --color-slate:#64748B; --color-line:#E2E8EE;
   --font-sans:"Inter Variable",system-ui,sans-serif;
 }
-body{background:#fff;color:var(--color-ink)}
+:root{color-scheme:light}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --color-ink:#F1F5F9; --color-mist:#101820; --color-surface:#17212B; --color-slate:#A7B4C2; --color-line:#30404D; --color-blue:#8AAAF5;
+}
+body{background:var(--color-surface);color:var(--color-ink)}
+:root[data-theme="dark"] body{background:var(--color-mist)}
 h1,h2,h3{letter-spacing:-.025em;font-weight:650}
 :focus-visible{outline:2px solid var(--color-blue);outline-offset:2px}
 @layer components{
-  .btn{@apply inline-flex items-center justify-center gap-2 h-11 px-5 rounded-lg bg-green-dark text-white font-semibold text-sm hover:bg-ink transition-colors cursor-pointer disabled:opacity-60}
+  .btn{@apply inline-flex items-center justify-center gap-2 h-11 px-5 rounded-lg bg-green-dark text-white font-semibold text-sm hover:bg-nav transition-colors cursor-pointer disabled:opacity-60}
   .btn-ghost{@apply bg-transparent text-ink border border-line hover:bg-mist hover:text-ink}
-  .input{@apply w-full h-11 px-3 rounded-lg border border-line bg-white focus:border-green}
-  .panel{@apply bg-white border border-line rounded-xl p-6}
+  .input{@apply w-full h-11 px-3 rounded-lg border border-line bg-surface text-ink focus:border-green}
+  .panel{@apply bg-surface border border-line rounded-xl p-6}
   .wrap{@apply max-w-5xl mx-auto px-5}
 }
+/* ajustes do modo escuro em telas que ainda usam cores fixas */
+:root[data-theme="dark"] .bg-white, :root[data-theme="dark"] .\!bg-white{background-color:#202D38 !important}
+:root[data-theme="dark"] .text-green-dark{color:#4ADE9A}
+:root[data-theme="dark"] .text-red-700, :root[data-theme="dark"] .\!text-red-700{color:#FCA5A5 !important}
+:root[data-theme="dark"] .bg-red-100{background-color:#4C1D24}
+:root[data-theme="dark"] .btn:not(.btn-ghost):hover{background-color:#16A36A}
+:root[data-theme="dark"] .recharts-cartesian-axis-tick-value{fill:#A7B4C2}
+
+.drawer{margin:0;height:100dvh;max-height:100dvh;width:min(19rem,85vw);border:0;background:#101820;color:#fff;transform:translateX(-100%);transition:transform .2s ease,overlay .2s allow-discrete,display .2s allow-discrete}
+.drawer[open]{transform:none}
+@starting-style{.drawer[open]{transform:translateX(-100%)}}
+.drawer::backdrop{background:rgb(0 0 0 / .65)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after,::backdrop{transition:none !important;animation:none !important;scroll-behavior:auto !important}}
+@media print{:root[data-theme="dark"]{--color-ink:#101820;--color-mist:#fff;--color-surface:#fff;--color-slate:#64748B;--color-line:#E2E8EE}}

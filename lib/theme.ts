@@ -1,0 +1,2 @@
+// Roda no <head>, antes da primeira pintura
+export const themeScript = `(function(){var m=matchMedia("(prefers-color-scheme: dark)");function a(){var p="auto";try{p=localStorage.getItem("ritmo-theme")||"auto"}catch(e){}document.documentElement.dataset.theme=p==="dark"||(p==="auto"&&m.matches)?"dark":"light"}a();m.addEventListener("change",a);addEventListener("storage",a);addEventListener("ritmo-theme",a)})()`;

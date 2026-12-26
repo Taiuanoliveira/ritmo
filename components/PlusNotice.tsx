@@ -46,7 +46,7 @@ export function PlusNotice({ kind, days, offers, ready }: Notice & { offers: Off
     : days === 1 ? "Seu Plus termina em menos de 24 horas" : `Seu Plus termina em ${days} dias`;
 
   return (
-    <dialog ref={box} onCancel={remember} aria-label={title} className="print:hidden m-auto w-[calc(100%-2rem)] max-w-md rounded-xl p-6 text-ink backdrop:bg-ink/60">
+    <dialog ref={box} onCancel={remember} aria-label={title} className="print:hidden m-auto w-[calc(100%-2rem)] max-w-md rounded-xl border border-line bg-surface p-6 text-ink backdrop:bg-black/65">
       <h2 className="text-xl">{title}</h2>
       <p className="mt-1 text-sm text-slate">{kind === "free" ? "Cronogramas ilimitados, histórico completo, revisões e relatórios." : "Seus dados continuam salvos. Renove quando quiser."} Pagamento avulso, sem cobrança automática.</p>
       {ready && (
@@ -60,7 +60,7 @@ export function PlusNotice({ kind, days, offers, ready }: Notice & { offers: Off
           <form action={checkout} onSubmit={remember} className="mt-3 space-y-2">
             <input type="hidden" name="coupon" value={applied || code} />
             {list.map((o) => (
-              <button key={o.months} name="months" value={o.months} disabled={pending} className={`btn w-full !justify-between ${o.months === 12 ? "motion-safe:animate-pulse" : "btn-ghost"}`}>
+              <button key={o.months} name="months" value={o.months} disabled={pending} className={`btn w-full !justify-between ${o.months === 12 ? "" : "btn-ghost"}`}>
                 <span>{o.label}</span><span>{o.final < o.full && <s className="mr-2 opacity-70">{money(o.full)}</s>}{money(o.final)}</span>
               </button>
             ))}

@@ -27,7 +27,7 @@ export default function Home() {
             <p className="mt-5 text-lg text-slate">O RITMO organiza sua rotina para o ENEM e vestibulares. Não vende aulas: ajuda você a cumprir o seu plano.</p>
             <Link href="/cadastro" className="btn mt-8">Começar de graça</Link>
           </div>
-          <figure className="rounded-2xl bg-ink text-white p-6">
+          <figure className="rounded-2xl bg-nav text-white p-6">
             <figcaption className="flex justify-between text-sm"><b>Exemplo de semana</b><span className="text-white/60">horas por dia</span></figcaption>
             <div className="mt-6 flex justify-between h-48 items-end">
               {week.map(([d, plan, done]) => (
